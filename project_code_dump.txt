@@ -1,0 +1,2200 @@
+==============================================================================
+PROJECT REPOSITORY DUMP: LEXIBRIDGE
+GENERATED AT: 2026-08-16T00:25:36.871Z
+==============================================================================
+
+------------------------------------------------------------------------------
+DIRECTORY STRUCTURE
+------------------------------------------------------------------------------
+lexibridge/
+├── .gitignore
+├── README.md
+├── eslint.config.js
+├── index.html
+├── package.json
+├── public
+│   ├── favicon.svg
+│   └── icons.svg
+├── src
+│   ├── App.css
+│   ├── App.tsx
+│   ├── assets
+│   │   ├── hero.png
+│   │   ├── react.svg
+│   │   └── vite.svg
+│   ├── components
+│   │   ├── AdminDashboard
+│   │   │   ├── CaseTable.tsx
+│   │   │   ├── DocumentModal.tsx
+│   │   │   └── PipelineStats.tsx
+│   │   ├── ClientPortal
+│   │   │   ├── DocumentUpload.tsx
+│   │   │   ├── IntakeWizard.tsx
+│   │   │   └── StatusTracker.tsx
+│   │   └── Navigation.tsx
+│   ├── data
+│   │   └── mockData.ts
+│   ├── index.css
+│   ├── lib
+│   │   └── supabase.ts
+│   ├── main.tsx
+│   └── types
+│       └── intake.ts
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.node.json
+└── vite.config.ts
+
+
+==============================================================================
+FILE: README.md
+==============================================================================
+# React + TypeScript + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
+
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
+
+
+==============================================================================
+FILE: eslint.config.js
+==============================================================================
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+])
+
+
+==============================================================================
+FILE: index.html
+==============================================================================
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>lexibridge</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+
+==============================================================================
+FILE: package.json
+==============================================================================
+{
+  "name": "lexibridge",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.3",
+    "@tailwindcss/vite": "^4.3.3",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.31.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.4",
+    "eslint": "^10.8.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "globals": "^17.7.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.65.0",
+    "vite": "^8.2.0"
+  }
+}
+
+
+==============================================================================
+FILE: src/App.css
+==============================================================================
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+
+
+==============================================================================
+FILE: src/App.tsx
+==============================================================================
+import React, { useState, useEffect } from 'react';
+import { Navigation } from './components/Navigation';
+import { StatusTracker } from './components/ClientPortal/StatusTracker';
+import { DocumentUpload } from './components/ClientPortal/DocumentUpload';
+import { IntakeWizard } from './components/ClientPortal/IntakeWizard';
+import { PipelineStats } from './components/AdminDashboard/PipelineStats';
+import { CaseTable } from './components/AdminDashboard/CaseTable';
+import { DocumentModal } from './components/AdminDashboard/DocumentModal';
+import { initialCases } from './data/mockData';
+import type { CaseWithRelations, DocumentType, IntakeDocument, MatterType } from './types/intake';
+import { supabase } from './lib/supabase';
+
+export function App() {
+  const [activeView, setActiveView] = useState<'client' | 'admin'>('client');
+  const [cases, setCases] = useState<CaseWithRelations[]>(initialCases);
+  const [selectedCaseId, setSelectedCaseId] = useState<string>(initialCases[0].id);
+  const [activeModalDoc, setActiveModalDoc] = useState<{
+    currentCase: CaseWithRelations;
+    document: IntakeDocument;
+  } | null>(null);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const { data: dbIntakes, error: intakesErr } = await supabase
+          .from('lexibridge_intakes')
+          .select('*');
+
+        const { data: dbDocs, error: docsErr } = await supabase
+          .from('lexibridge_documents')
+          .select('*');
+
+        if (dbIntakes && dbIntakes.length > 0 && !intakesErr) {
+          const merged: CaseWithRelations[] = dbIntakes.map((c: any) => ({
+            ...c,
+            documents: dbDocs ? dbDocs.filter((d: any) => d.intake_id === c.id) : [],
+            audit_logs: []
+          }));
+          setCases(merged);
+          setSelectedCaseId(merged[0].id);
+        }
+      } catch (err) {
+        console.log('Using local mock data fallback:', err);
+      }
+    }
+    loadData();
+  }, []);
+
+  const activeClientCase = cases.find((c) => c.id === selectedCaseId) || cases[0];
+
+  const handleUploadDocument = (type: DocumentType, fileName: string, sizeKb: number) => {
+    const newDoc: IntakeDocument = {
+      id: `doc-${Date.now()}`,
+      intake_id: activeClientCase.id,
+      document_type: type,
+      file_name: fileName,
+      file_size_kb: sizeKb,
+      status: 'uploaded',
+      uploaded_at: new Date().toISOString()
+    };
+
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id === activeClientCase.id) {
+          const filteredDocs = c.documents.filter((d) => d.document_type !== type);
+          return {
+            ...c,
+            documents: [...filteredDocs, newDoc],
+            status: 'in_review',
+            progress_percentage: Math.min(c.progress_percentage + 20, 90)
+          };
+        }
+        return c;
+      })
+    );
+  };
+
+  const handleRemoveDocument = (docId: string) => {
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id === activeClientCase.id) {
+          return {
+            ...c,
+            documents: c.documents.filter((d) => d.id !== docId)
+          };
+        }
+        return c;
+      })
+    );
+  };
+
+  const handleIntakeSubmit = (formData: {
+    client_name: string;
+    client_email: string;
+    client_phone: string;
+    matter_type: MatterType;
+    intake_data: Record<string, any>;
+  }) => {
+    const newCaseId = `lb-${Date.now()}`;
+    const newCase: CaseWithRelations = {
+      id: newCaseId,
+      case_reference: `LB-2026-00${cases.length + 42}`,
+      client_name: formData.client_name,
+      client_email: formData.client_email,
+      client_phone: formData.client_phone,
+      matter_type: formData.matter_type,
+      status: 'submitted',
+      risk_level: 'low',
+      progress_percentage: 25,
+      assigned_solicitor: 'Stuart Partner',
+      intake_data: formData.intake_data,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      documents: [],
+      audit_logs: [
+        {
+          id: `log-${Date.now()}`,
+          intake_id: newCaseId,
+          action: 'Matter Submitted',
+          performed_by: 'Client Portal',
+          details: 'Online client onboarding wizard completed',
+          timestamp: new Date().toISOString()
+        }
+      ]
+    };
+
+    setCases((prev) => [newCase, ...prev]);
+    setSelectedCaseId(newCaseId);
+    alert(`Case ${newCase.case_reference} created successfully! You can now upload verification documents.`);
+  };
+
+  const handleVerifyDocument = (caseId: string, docId: string) => {
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id === caseId) {
+          const updatedDocs = c.documents.map((d) =>
+            d.id === docId ? { ...d, status: 'verified' as const, verified_by: 'Stuart Partner' } : d
+          );
+          const allVerified = updatedDocs.every((d) => d.status === 'verified');
+          return {
+            ...c,
+            documents: updatedDocs,
+            status: allVerified ? ('verified' as const) : c.status,
+            progress_percentage: allVerified ? 100 : Math.max(c.progress_percentage, 75)
+          };
+        }
+        return c;
+      })
+    );
+  };
+
+  const handleRejectDocument = (caseId: string, docId: string, reason: string) => {
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id === caseId) {
+          const updatedDocs = c.documents.map((d) =>
+            d.id === docId ? { ...d, status: 'rejected' as const, rejection_reason: reason } : d
+          );
+          return {
+            ...c,
+            documents: updatedDocs,
+            status: 'action_required' as const,
+            progress_percentage: Math.max(c.progress_percentage - 20, 30)
+          };
+        }
+        return c;
+      })
+    );
+  };
+
+  const handleApproveCase = (caseId: string) => {
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id === caseId) {
+          return {
+            ...c,
+            status: 'approved' as const,
+            progress_percentage: 100
+          };
+        }
+        return c;
+      })
+    );
+  };
+
+  const pendingCount = cases.filter((c) => c.status === 'in_review' || c.status === 'action_required').length;
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+      <Navigation
+        activeView={activeView}
+        onViewChange={setActiveView}
+        pendingCount={pendingCount}
+      />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {activeView === 'client' ? (
+          <div>
+            <StatusTracker
+              status={activeClientCase.status}
+              progressPercentage={activeClientCase.progress_percentage}
+              caseReference={activeClientCase.case_reference}
+            />
+
+            <IntakeWizard onSubmit={handleIntakeSubmit} />
+
+            <DocumentUpload
+              documents={activeClientCase.documents}
+              onUpload={handleUploadDocument}
+              onRemove={handleRemoveDocument}
+            />
+          </div>
+        ) : (
+          <div>
+            <PipelineStats cases={cases} />
+            <CaseTable
+              cases={cases}
+              onSelectDocument={(currCase, doc) => setActiveModalDoc({ currentCase: currCase, document: doc })}
+              onApproveCase={handleApproveCase}
+            />
+          </div>
+        )}
+      </main>
+
+      {/* Document Review Modal */}
+      {activeModalDoc && (
+        <DocumentModal
+          currentCase={activeModalDoc.currentCase}
+          document={activeModalDoc.document}
+          onClose={() => setActiveModalDoc(null)}
+          onVerify={handleVerifyDocument}
+          onReject={handleRejectDocument}
+        />
+      )}
+
+      <footer className="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500">
+        <p>© 2026 LexiBridge Enterprise Compliance & Client Intake. Built for legal, property & accounting practices.</p>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
+
+==============================================================================
+FILE: src/components/AdminDashboard/CaseTable.tsx
+==============================================================================
+import React, { useState } from 'react';
+import { 
+  Search, 
+  CheckCircle2, 
+  AlertCircle, 
+  Clock, 
+  FileText, 
+  ShieldCheck 
+} from 'lucide-react';
+import type { CaseWithRelations, IntakeDocument } from '../../types/intake';
+
+interface CaseTableProps {
+  cases: CaseWithRelations[];
+  onSelectDocument: (currentCase: CaseWithRelations, doc: IntakeDocument) => void;
+  onApproveCase: (caseId: string) => void;
+}
+
+export const CaseTable: React.FC<CaseTableProps> = ({
+  cases,
+  onSelectDocument,
+  onApproveCase
+}) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+
+  const filteredCases = cases.filter((c) => {
+    const matchesSearch = 
+      c.client_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.case_reference.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.matter_type.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      
+      {/* Header and Filters */}
+      <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h3 className="text-base font-bold text-slate-900">Client Intake Pipeline</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Filter, audit KYC/AML documents, and grant formal matter clearance.</p>
+        </div>
+
+        <div className="flex items-center space-x-3">
+          {/* Search */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search client or case ref..."
+              className="pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white w-48 sm:w-60"
+            />
+          </div>
+
+          {/* Status Filter */}
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="text-xs font-semibold py-1.5 px-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+          >
+            <option value="all">All Statuses</option>
+            <option value="in_review">Pending Review</option>
+            <option value="action_required">Action Required</option>
+            <option value="approved">Approved & Cleared</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th className="py-3.5 px-5">Client & Matter</th>
+              <th className="py-3.5 px-5">Matter Type</th>
+              <th className="py-3.5 px-5">Progress</th>
+              <th className="py-3.5 px-5">Documents & Verification</th>
+              <th className="py-3.5 px-5">Status</th>
+              <th className="py-3.5 px-5 text-right">Clearance Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-xs">
+            {filteredCases.map((c) => {
+              return (
+                <tr key={c.id} className="hover:bg-slate-50/50 transition-colors">
+                  
+                  {/* Client & Reference */}
+                  <td className="py-4 px-5">
+                    <p className="font-bold text-slate-900">{c.client_name}</p>
+                    <p className="text-[11px] text-slate-400 font-mono mt-0.5">{c.case_reference}</p>
+                    <p className="text-[11px] text-slate-500">{c.client_email}</p>
+                  </td>
+
+                  {/* Matter Type */}
+                  <td className="py-4 px-5">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                      {c.matter_type}
+                    </span>
+                    {c.intake_data?.transaction_value_gbp && (
+                      <p className="text-[11px] text-slate-500 font-mono mt-1">
+                        £{Number(c.intake_data.transaction_value_gbp).toLocaleString('en-GB')}
+                      </p>
+                    )}
+                  </td>
+
+                  {/* Progress */}
+                  <td className="py-4 px-5">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-20 bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className="bg-indigo-600 h-1.5 rounded-full"
+                          style={{ width: `${c.progress_percentage}%` }}
+                        />
+                      </div>
+                      <span className="font-bold text-[11px] text-slate-700">{c.progress_percentage}%</span>
+                    </div>
+                  </td>
+
+                  {/* Documents */}
+                  <td className="py-4 px-5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {c.documents.map((doc) => (
+                        <button
+                          key={doc.id}
+                          onClick={() => onSelectDocument(c, doc)}
+                          className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold border transition-all ${
+                            doc.status === 'verified'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                              : doc.status === 'rejected'
+                              ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                              : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                          }`}
+                          title={`Click to review: ${doc.document_type}`}
+                        >
+                          <FileText className="w-3 h-3" />
+                          <span className="truncate max-w-[90px]">{doc.document_type.split(' ')[0]}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </td>
+
+                  {/* Status Badge */}
+                  <td className="py-4 px-5">
+                    {c.status === 'approved' && (
+                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                        <span>Approved</span>
+                      </span>
+                    )}
+                    {c.status === 'in_review' && (
+                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                        <Clock className="w-3 h-3 text-amber-600" />
+                        <span>In Review</span>
+                      </span>
+                    )}
+                    {c.status === 'action_required' && (
+                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <AlertCircle className="w-3 h-3 text-rose-600" />
+                        <span>Action Required</span>
+                      </span>
+                    )}
+                  </td>
+
+                  {/* Action */}
+                  <td className="py-4 px-5 text-right">
+                    {c.status !== 'approved' ? (
+                      <button
+                        onClick={() => onApproveCase(c.id)}
+                        className="inline-flex items-center space-x-1 bg-slate-900 hover:bg-slate-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition-all shadow-sm"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
+                        <span>Approve Matter</span>
+                      </button>
+                    ) : (
+                      <span className="text-xs text-slate-400 font-medium">Cleared for Retainer</span>
+                    )}
+                  </td>
+
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+==============================================================================
+FILE: src/components/AdminDashboard/DocumentModal.tsx
+==============================================================================
+import React, { useState } from 'react';
+import { X, CheckCircle2, XCircle, FileText, Download } from 'lucide-react';
+import type { IntakeDocument, CaseWithRelations } from '../../types/intake';
+
+interface DocumentModalProps {
+  currentCase: CaseWithRelations;
+  document: IntakeDocument;
+  onClose: () => void;
+  onVerify: (caseId: string, docId: string) => void;
+  onReject: (caseId: string, docId: string, reason: string) => void;
+}
+
+export const DocumentModal: React.FC<DocumentModalProps> = ({
+  currentCase,
+  document,
+  onClose,
+  onVerify,
+  onReject
+}) => {
+  const [rejectReason, setRejectReason] = useState('');
+  const [showRejectForm, setShowRejectForm] = useState(false);
+
+  const handleConfirmReject = () => {
+    if (!rejectReason.trim()) return;
+    onReject(currentCase.id, document.id, rejectReason);
+    onClose();
+  };
+
+  const handleConfirmVerify = () => {
+    onVerify(currentCase.id, document.id);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+      <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        
+        {/* Modal Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-900 text-white">
+          <div className="flex items-center space-x-2.5">
+            <FileText className="w-5 h-5 text-indigo-400" />
+            <div>
+              <h3 className="text-sm font-bold">{document.document_type}</h3>
+              <p className="text-[11px] text-slate-400 font-mono">Case: {currentCase.case_reference} ({currentCase.client_name})</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Document Inspection Preview */}
+        <div className="p-6">
+          <div className="bg-slate-100 rounded-xl p-8 border border-slate-200 flex flex-col items-center justify-center text-center mb-6">
+            <div className="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center mb-3 text-indigo-600">
+              <FileText className="w-8 h-8" />
+            </div>
+            <p className="text-sm font-bold text-slate-900">{document.file_name}</p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {(document.file_size_kb / 1024).toFixed(2)} MB • Uploaded {new Date(document.uploaded_at).toLocaleDateString('en-GB')}
+            </p>
+
+            <div className="mt-4 flex items-center space-x-2">
+              <button 
+                type="button"
+                onClick={() => alert(`Simulated downloading: ${document.file_name}`)}
+                className="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 px-3.5 py-1.5 rounded-lg border border-slate-300 shadow-sm transition-all"
+              >
+                <Download className="w-3.5 h-3.5 text-slate-500" />
+                <span>Download Scan</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Verification Status & Details */}
+          <div className="grid grid-cols-2 gap-4 text-xs mb-6">
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <span className="text-slate-500 block font-medium">Compliance Check</span>
+              <span className="font-bold text-slate-800 mt-0.5 block">Anti-Money Laundering Tier 1</span>
+            </div>
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <span className="text-slate-500 block font-medium">Current Status</span>
+              <span className={`font-bold capitalize mt-0.5 block ${
+                document.status === 'verified' ? 'text-emerald-600' :
+                document.status === 'rejected' ? 'text-rose-600' : 'text-amber-600'
+              }`}>
+                {document.status.replace('_', ' ')}
+              </span>
+            </div>
+          </div>
+
+          {/* Rejection Note Form */}
+          {showRejectForm ? (
+            <div className="space-y-3 bg-rose-50 border border-rose-200 p-4 rounded-xl mb-4">
+              <label className="block text-xs font-bold text-rose-900">Specify Rejection Reason (sent to client)</label>
+              <textarea
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="e.g. Document image is blurry or expired. Please upload a clear color scan of your unexpired passport."
+                rows={2}
+                className="w-full text-xs p-2.5 rounded-lg border border-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white"
+              />
+              <div className="flex justify-end space-x-2">
+                <button
+                  onClick={() => setShowRejectForm(false)}
+                  className="text-xs font-semibold text-slate-600 px-3 py-1.5"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleConfirmReject}
+                  className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg transition-all"
+                >
+                  Confirm Rejection & Notify Client
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {/* Action Footer */}
+          {!showRejectForm && (
+            <div className="flex items-center justify-end space-x-3 pt-2">
+              <button
+                onClick={() => setShowRejectForm(true)}
+                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 text-xs font-bold transition-colors"
+              >
+                <XCircle className="w-4 h-4" />
+                <span>Reject & Request Re-upload</span>
+              </button>
+
+              <button
+                onClick={handleConfirmVerify}
+                className="inline-flex items-center space-x-1.5 px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Approve & Verify Document</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+==============================================================================
+FILE: src/components/AdminDashboard/PipelineStats.tsx
+==============================================================================
+import React from 'react';
+import { 
+  Users, 
+  Clock, 
+  CheckCircle2, 
+  ShieldAlert 
+} from 'lucide-react';
+import type { CaseWithRelations } from '../../types/intake';
+
+interface PipelineStatsProps {
+  cases: CaseWithRelations[];
+}
+
+export const PipelineStats: React.FC<PipelineStatsProps> = ({ cases }) => {
+  const total = cases.length;
+  const inReview = cases.filter((c) => c.status === 'in_review').length;
+  const actionRequired = cases.filter((c) => c.status === 'action_required').length;
+  const verifiedOrApproved = cases.filter((c) => c.status === 'verified' || c.status === 'approved').length;
+
+  const totalValueGbp = cases.reduce((acc, c) => {
+    const val = c.intake_data?.transaction_value_gbp || 0;
+    return acc + Number(val);
+  }, 0);
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {/* Active Pipeline */}
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Active Matters</p>
+          <h3 className="text-2xl font-bold text-slate-900 mt-1">{total} Cases</h3>
+          <p className="text-[11px] text-slate-400 mt-1 font-mono">
+            Pipeline: £{(totalValueGbp / 1_000_000).toFixed(2)}M GBP
+          </p>
+        </div>
+        <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <Users className="w-6 h-6" />
+        </div>
+      </div>
+
+      {/* In Review */}
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">Pending Review</p>
+          <h3 className="text-2xl font-bold text-slate-900 mt-1">{inReview}</h3>
+          <p className="text-[11px] text-amber-600 mt-1 font-medium">Awaiting compliance audit</p>
+        </div>
+        <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <Clock className="w-6 h-6" />
+        </div>
+      </div>
+
+      {/* Action Required */}
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-rose-600">Action Required</p>
+          <h3 className="text-2xl font-bold text-slate-900 mt-1">{actionRequired}</h3>
+          <p className="text-[11px] text-rose-600 mt-1 font-medium">Rejected / Re-upload needed</p>
+        </div>
+        <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+          <ShieldAlert className="w-6 h-6" />
+        </div>
+      </div>
+
+      {/* Cleared & Engaged */}
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">AML Cleared</p>
+          <h3 className="text-2xl font-bold text-slate-900 mt-1">{verifiedOrApproved}</h3>
+          <p className="text-[11px] text-emerald-600 mt-1 font-medium">Engagement ready</p>
+        </div>
+        <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <CheckCircle2 className="w-6 h-6" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+==============================================================================
+FILE: src/components/ClientPortal/DocumentUpload.tsx
+==============================================================================
+import React from 'react';
+import { UploadCloud, FileText, CheckCircle2, AlertTriangle, Clock, Trash2 } from 'lucide-react';
+import type { IntakeDocument, DocumentType } from '../../types/intake';
+
+interface DocumentUploadProps {
+  documents: IntakeDocument[];
+  onUpload: (type: DocumentType, fileName: string, sizeKb: number) => void;
+  onRemove: (id: string) => void;
+}
+
+const REQUIRED_DOCUMENTS: { type: DocumentType; label: string; helper: string }[] = [
+  {
+    type: 'Passport / Photo ID',
+    label: 'Primary Identity Document',
+    helper: 'Valid UK/International Passport or Driving Licence'
+  },
+  {
+    type: 'Proof of Address (Utility Bill)',
+    label: 'Proof of Address',
+    helper: 'Utility bill, council tax, or bank statement dated within 3 months'
+  },
+  {
+    type: 'Source of Funds Statement',
+    label: 'Source of Funds Verification',
+    helper: '6 months bank statements or proof of origin for capital'
+  }
+];
+
+export const DocumentUpload: React.FC<DocumentUploadProps> = ({
+  documents,
+  onUpload,
+  onRemove
+}) => {
+  const handleSimulatedUpload = (type: DocumentType) => {
+    const randomSize = Math.floor(Math.random() * 2500) + 800;
+    const fakeFileName = `${type.replace(/[^a-zA-Z0-9]/g, '_')}_Verification.pdf`;
+    onUpload(type, fakeFileName, randomSize);
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div className="mb-6">
+        <h3 className="text-lg font-bold text-slate-900">Required Verification Documents</h3>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Please upload clear scans or PDFs for anti-money laundering (AML) and compliance verification.
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        {REQUIRED_DOCUMENTS.map((req) => {
+          const uploadedDoc = documents.find((d) => d.document_type === req.type);
+
+          return (
+            <div 
+              key={req.type}
+              className={`p-4 rounded-xl border transition-all ${
+                uploadedDoc 
+                  ? 'border-slate-200 bg-slate-50/50' 
+                  : 'border-dashed border-slate-300 hover:border-indigo-400 bg-white'
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                
+                {/* Document Information */}
+                <div className="flex items-start space-x-3.5">
+                  <div className={`p-2.5 rounded-lg shrink-0 ${
+                    uploadedDoc?.status === 'verified' 
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : uploadedDoc?.status === 'rejected'
+                      ? 'bg-rose-100 text-rose-700'
+                      : uploadedDoc
+                      ? 'bg-indigo-100 text-indigo-700'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}>
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">{req.label}</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">{req.helper}</p>
+
+                    {uploadedDoc && (
+                      <div className="flex items-center space-x-2 mt-2">
+                        <span className="text-xs font-mono font-medium text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+                          {uploadedDoc.file_name} ({(uploadedDoc.file_size_kb / 1024).toFixed(2)} MB)
+                        </span>
+
+                        {uploadedDoc.status === 'verified' && (
+                          <span className="inline-flex items-center space-x-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            <span>Verified</span>
+                          </span>
+                        )}
+
+                        {uploadedDoc.status === 'uploaded' && (
+                          <span className="inline-flex items-center space-x-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">
+                            <Clock className="w-3 h-3 text-indigo-600" />
+                            <span>Pending Audit</span>
+                          </span>
+                        )}
+
+                        {uploadedDoc.status === 'rejected' && (
+                          <span className="inline-flex items-center space-x-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">
+                            <AlertTriangle className="w-3 h-3 text-rose-600" />
+                            <span>Action Required</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {uploadedDoc?.rejection_reason && (
+                      <p className="text-xs text-rose-600 bg-rose-50 p-2 rounded-lg border border-rose-200 mt-2">
+                        <strong>Reason:</strong> {uploadedDoc.rejection_reason}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Upload Action Button */}
+                <div className="flex items-center space-x-2 shrink-0 self-end sm:self-center">
+                  {uploadedDoc ? (
+                    <button
+                      onClick={() => onRemove(uploadedDoc.id)}
+                      className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                      title="Remove file"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleSimulatedUpload(req.type)}
+                      className="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all"
+                    >
+                      <UploadCloud className="w-4 h-4" />
+                      <span>Upload File</span>
+                    </button>
+                  )}
+                </div>
+
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+==============================================================================
+FILE: src/components/ClientPortal/IntakeWizard.tsx
+==============================================================================
+import React, { useState } from 'react';
+import { 
+  Building2, 
+  User, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  PoundSterling, 
+  ShieldCheck, 
+  ArrowRight, 
+  CheckCircle2,
+  FileSpreadsheet
+} from 'lucide-react';
+import type { MatterType } from '../../types/intake';
+
+interface IntakeWizardProps {
+  onSubmit: (formData: {
+    client_name: string;
+    client_email: string;
+    client_phone: string;
+    matter_type: MatterType;
+    intake_data: Record<string, any>;
+  }) => void;
+}
+
+const MATTER_TYPES: { type: MatterType; label: string; desc: string }[] = [
+  { type: 'Commercial Property', label: 'Commercial Property', desc: 'Lease acquisition, purchase, development' },
+  { type: 'Residential Conveyancing', label: 'Residential Conveyancing', desc: 'Freehold/leasehold purchase or sale' },
+  { type: 'Corporate Governance', label: 'Corporate Governance', desc: 'Company incorporation, shareholder pacts' },
+  { type: 'Tax & Accounting Audit', label: 'Tax & Compliance Audit', desc: 'Corporate tax structuring & filings' },
+  { type: 'Estate Planning', label: 'Estate & Trust Planning', desc: 'Will drafting, probate, trust management' }
+];
+
+export const IntakeWizard: React.FC<IntakeWizardProps> = ({ onSubmit }) => {
+  const [currentStep, setCurrentStep] = useState<number>(1);
+  const [matterType, setMatterType] = useState<MatterType>('Commercial Property');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [companyNumber, setCompanyNumber] = useState('');
+  const [propertyAddress, setPropertyAddress] = useState('');
+  const [transactionValue, setTransactionValue] = useState('1850000');
+  const [completionDeadline, setCompletionDeadline] = useState('2026-11-30');
+  const [pepDeclaration, setPepDeclaration] = useState(false);
+  const [fundsSource, setFundsSource] = useState('UK Commercial Bank Reserves');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit({
+      client_name: fullName || 'Stuart Vance',
+      client_email: email || 'stuart.vance@example.co.uk',
+      client_phone: phone || '+44 20 7946 0192',
+      matter_type: matterType,
+      intake_data: {
+        company_name: companyName,
+        company_number: companyNumber,
+        property_address: propertyAddress,
+        transaction_value_gbp: Number(transactionValue) || 0,
+        completion_deadline: completionDeadline,
+        politically_exposed_person: pepDeclaration,
+        funds_source: fundsSource
+      }
+    });
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+      {/* Wizard Header */}
+      <div className="bg-slate-900 px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">Step {currentStep} of 3</span>
+          <h2 className="text-lg font-bold text-white">Client Matter Information & AML Onboarding</h2>
+        </div>
+        <div className="flex items-center space-x-2 text-xs font-semibold text-slate-300 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <span>SRA / AML Regulated Workflow</span>
+        </div>
+      </div>
+
+      {/* Step Indicators */}
+      <div className="grid grid-cols-3 border-b border-slate-200 bg-slate-50/50">
+        <button
+          type="button"
+          onClick={() => setCurrentStep(1)}
+          className={`py-3 px-4 text-xs font-bold border-r border-slate-200 flex items-center justify-center space-x-2 transition-colors ${
+            currentStep === 1 ? 'bg-white text-indigo-600 border-b-2 border-b-indigo-600' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <span>1. Matter Type</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setCurrentStep(2)}
+          className={`py-3 px-4 text-xs font-bold border-r border-slate-200 flex items-center justify-center space-x-2 transition-colors ${
+            currentStep === 2 ? 'bg-white text-indigo-600 border-b-2 border-b-indigo-600' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <span>2. Entity & Matter Details</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setCurrentStep(3)}
+          className={`py-3 px-4 text-xs font-bold flex items-center justify-center space-x-2 transition-colors ${
+            currentStep === 3 ? 'bg-white text-indigo-600 border-b-2 border-b-indigo-600' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <span>3. AML & Declaration</span>
+        </button>
+      </div>
+
+      {/* Form Content */}
+      <form onSubmit={handleSubmit} className="p-6">
+        {currentStep === 1 && (
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-slate-900">Select Practice Matter Category</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {MATTER_TYPES.map((mat) => (
+                <div
+                  key={mat.type}
+                  onClick={() => setMatterType(mat.type)}
+                  className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                    matterType === mat.type
+                      ? 'border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-500/20'
+                      : 'border-slate-200 hover:border-slate-300 bg-white'
+                  }`}
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className={`text-sm font-bold ${matterType === mat.type ? 'text-indigo-950' : 'text-slate-900'}`}>
+                        {mat.label}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">{mat.desc}</p>
+                    </div>
+                    {matterType === mat.type && (
+                      <CheckCircle2 className="w-5 h-5 text-indigo-600 shrink-0" />
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-end pt-4">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="inline-flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all"
+              >
+                <span>Continue to Matter Details</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {currentStep === 2 && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Full Client Name</label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Eleanor Vance"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="e.g. e.vance@company.co.uk"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Direct Phone</label>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="e.g. +44 20 7946 0912"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Registered Company Name (if applicable)</label>
+                <div className="relative">
+                  <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="e.g. Kensington Capital Partners Ltd"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Companies House Reg Number</label>
+                <div className="relative">
+                  <FileSpreadsheet className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={companyNumber}
+                    onChange={(e) => setCompanyNumber(e.target.value)}
+                    placeholder="e.g. 14892019"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Property / Matter Address</label>
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={propertyAddress}
+                    onChange={(e) => setPropertyAddress(e.target.value)}
+                    placeholder="e.g. 18 Grosvenor Gardens, Belgravia, London SW1W 0DH"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Transaction Value (£ GBP)</label>
+                <div className="relative">
+                  <PoundSterling className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="number"
+                    value={transactionValue}
+                    onChange={(e) => setTransactionValue(e.target.value)}
+                    placeholder="1850000"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white font-mono"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-between pt-4">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(1)}
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-4 py-2"
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(3)}
+                className="inline-flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all"
+              >
+                <span>Continue to Compliance Declaration</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {currentStep === 3 && (
+          <div className="space-y-4">
+            <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-3">
+              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Anti-Money Laundering (AML) Compliance</h4>
+              
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Origin / Source of Funds</label>
+                <select
+                  value={fundsSource}
+                  onChange={(e) => setFundsSource(e.target.value)}
+                  className="w-full py-2 px-3 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                >
+                  <option value="UK Commercial Bank Reserves">UK Commercial Bank Account Reserves</option>
+                  <option value="UK Residential Mortgage / Institutional Lender">UK Institutional Mortgage Lender</option>
+                  <option value="Sale of Previous Commercial Asset">Sale of Previous Commercial Real Estate Asset</option>
+                  <option value="Inheritance & Estate Drawdown">Inheritance / Private Family Trust</option>
+                  <option value="International Wire Transfer">International Entity Capital Transfer</option>
+                </select>
+              </div>
+
+              <label className="flex items-start space-x-3 cursor-pointer pt-2">
+                <input
+                  type="checkbox"
+                  checked={pepDeclaration}
+                  onChange={(e) => setPepDeclaration(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <span className="text-xs text-slate-600 leading-relaxed">
+                  I confirm that neither the primary beneficial owners nor directors are <strong>Politically Exposed Persons (PEPs)</strong>, subject to international financial sanctions, or under investigation for financial fraud.
+                </span>
+              </label>
+            </div>
+
+            <div className="flex justify-between pt-4">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-4 py-2"
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                className="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-6 py-2.5 rounded-lg shadow-md transition-all"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Submit Matter Onboarding Form</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </form>
+    </div>
+  );
+};
+
+==============================================================================
+FILE: src/components/ClientPortal/StatusTracker.tsx
+==============================================================================
+import React from 'react';
+import { CheckCircle2, Clock } from 'lucide-react';
+import type { IntakeStatus } from '../../types/intake';
+
+interface StatusTrackerProps {
+  status: IntakeStatus;
+  progressPercentage: number;
+  caseReference: string;
+}
+
+export const StatusTracker: React.FC<StatusTrackerProps> = ({
+  status,
+  progressPercentage,
+  caseReference
+}) => {
+  const steps = [
+    { title: 'Intake Submitted', desc: 'Case details recorded', completed: true },
+    { title: 'Document Review', desc: 'Identity & compliance audit', completed: progressPercentage >= 50 },
+    { title: 'Partner Clearance', desc: 'Legal verification', completed: progressPercentage >= 75 },
+    { title: 'Engagement Active', desc: 'Matter opened', completed: status === 'approved' || progressPercentage === 100 }
+  ];
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-slate-100 gap-4">
+        <div>
+          <div className="flex items-center space-x-2">
+            <span className="text-xs font-bold tracking-wider uppercase text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">
+              Live Matter Status
+            </span>
+            <span className="text-xs text-slate-400 font-mono">Ref: {caseReference}</span>
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 mt-1">Client Onboarding Verification</h2>
+        </div>
+
+        <div className="flex items-center space-x-3">
+          <div className="text-right">
+            <p className="text-xs text-slate-500 font-medium">Verification Progress</p>
+            <p className="text-lg font-bold text-slate-900">{progressPercentage}% Complete</p>
+          </div>
+          <div className="w-12 h-12 rounded-full border-4 border-indigo-100 border-t-indigo-600 flex items-center justify-center font-bold text-xs text-indigo-700">
+            {progressPercentage}%
+          </div>
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="w-full bg-slate-100 h-2 rounded-full my-6 overflow-hidden">
+        <div 
+          className="bg-indigo-600 h-2 rounded-full transition-all duration-500 ease-out"
+          style={{ width: `${progressPercentage}%` }}
+        />
+      </div>
+
+      {/* Step Indicators */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {steps.map((step, idx) => (
+          <div 
+            key={idx} 
+            className={`p-4 rounded-xl border transition-all ${
+              step.completed 
+                ? 'bg-indigo-50/40 border-indigo-200/80 text-slate-900' 
+                : 'bg-slate-50/60 border-slate-200/60 text-slate-400'
+            }`}
+          >
+            <div className="flex items-center space-x-2 mb-1.5">
+              {step.completed ? (
+                <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+              ) : (
+                <Clock className="w-4 h-4 text-slate-400" />
+              )}
+              <span className={`text-xs font-bold ${step.completed ? 'text-indigo-950' : 'text-slate-500'}`}>
+                Step 0{idx + 1}
+              </span>
+            </div>
+            <p className={`text-sm font-semibold ${step.completed ? 'text-slate-900' : 'text-slate-600'}`}>
+              {step.title}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+==============================================================================
+FILE: src/components/Navigation.tsx
+==============================================================================
+import React from 'react';
+import { 
+  Building2, 
+  LayoutDashboard, 
+  UserCheck, 
+  Lock
+} from 'lucide-react';
+
+interface NavigationProps {
+  activeView: 'client' | 'admin';
+  onViewChange: (view: 'client' | 'admin') => void;
+  pendingCount: number;
+}
+
+export const Navigation: React.FC<NavigationProps> = ({
+  activeView,
+  onViewChange,
+  pendingCount
+}) => {
+  return (
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          
+          {/* Brand Identity */}
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/10">
+              <Building2 className="w-5 h-5 text-indigo-400" />
+            </div>
+            <div>
+              <div className="flex items-center space-x-2">
+                <span className="font-bold text-lg tracking-tight text-slate-900">LexiBridge</span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                  Enterprise
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 font-medium">Client Onboarding & Verification</p>
+            </div>
+          </div>
+
+          {/* Role Switcher */}
+          <nav className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button
+              onClick={() => onViewChange('client')}
+              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
+                activeView === 'client'
+                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              }`}
+            >
+              <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Client Intake Wizard</span>
+            </button>
+
+            <button
+              onClick={() => onViewChange('admin')}
+              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 relative ${
+                activeView === 'admin'
+                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              }`}
+            >
+              <LayoutDashboard className="w-3.5 h-3.5 text-slate-700" />
+              <span>Practice Dashboard</span>
+              {pendingCount > 0 && (
+                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-white">
+                  {pendingCount}
+                </span>
+              )}
+            </button>
+          </nav>
+
+          {/* Security Indicator */}
+          <div className="flex items-center space-x-4">
+            <div className="hidden md:flex items-center space-x-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80">
+              <Lock className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="font-semibold">256-Bit SSL Encrypted</span>
+            </div>
+
+            <div className="h-5 w-px bg-slate-200 hidden md:block" />
+
+            <div className="flex items-center space-x-2.5">
+              <div className="w-8 h-8 rounded-full bg-slate-900 text-white font-semibold text-xs flex items-center justify-center border border-slate-700 shadow-sm">
+                SP
+              </div>
+              <div className="hidden lg:block text-left">
+                <p className="text-xs font-bold text-slate-900 leading-tight">Stuart Partner</p>
+                <p className="text-[10px] text-slate-500 leading-tight">Managing Director</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </header>
+  );
+};
+
+==============================================================================
+FILE: src/data/mockData.ts
+==============================================================================
+import type { CaseWithRelations } from '../types/intake';
+
+export const initialCases: CaseWithRelations[] = [
+  {
+    id: 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d',
+    case_reference: 'LB-2026-0041',
+    client_name: 'Elena Rostova',
+    client_email: 'elena.rostova@chelseafinance.co.uk',
+    client_phone: '+44 20 7946 0912',
+    matter_type: 'Commercial Property',
+    status: 'in_review',
+    risk_level: 'low',
+    progress_percentage: 75,
+    assigned_solicitor: 'Stuart Partner',
+    created_at: '2026-08-10T14:32:00Z',
+    updated_at: '2026-08-14T09:15:00Z',
+    intake_data: {
+      entity_type: 'Private Limited Company',
+      company_number: '12894012',
+      property_address: '42 Berkeley Square, Mayfair, London W1J 5AW',
+      transaction_value_gbp: 1850000,
+      completion_deadline: '2026-10-15',
+      source_of_funds_country: 'United Kingdom',
+      politically_exposed_person: false
+    },
+    documents: [
+      {
+        id: 'doc-101',
+        intake_id: 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d',
+        document_type: 'Passport / Photo ID',
+        file_name: 'E_Rostova_Passport_2026.pdf',
+        file_size_kb: 2450,
+        file_url: 'https://example.com/docs/e_rostova_passport.pdf',
+        status: 'verified',
+        verified_by: 'Stuart Partner',
+        uploaded_at: '2026-08-11T10:20:00Z',
+        reviewed_at: '2026-08-12T11:45:00Z'
+      },
+      {
+        id: 'doc-102',
+        intake_id: 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d',
+        document_type: 'Proof of Address (Utility Bill)',
+        file_name: 'Council_Tax_Bill_Jan2026.pdf',
+        file_size_kb: 1180,
+        file_url: 'https://example.com/docs/council_tax_2026.pdf',
+        status: 'uploaded',
+        uploaded_at: '2026-08-12T16:05:00Z'
+      },
+      {
+        id: 'doc-103',
+        intake_id: 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d',
+        document_type: 'Source of Funds Statement',
+        file_name: 'Barclays_Commercial_Statement_Q2.pdf',
+        file_size_kb: 3890,
+        file_url: 'https://example.com/docs/barclays_q2.pdf',
+        status: 'verified',
+        verified_by: 'Stuart Partner',
+        uploaded_at: '2026-08-11T10:25:00Z',
+        reviewed_at: '2026-08-12T11:50:00Z'
+      }
+    ],
+    audit_logs: [
+      {
+        id: 'log-001',
+        intake_id: 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d',
+        action: 'Case Created',
+        performed_by: 'Client Portal',
+        details: 'Client submitted online onboarding form',
+        timestamp: '2026-08-10T14:32:00Z'
+      },
+      {
+        id: 'log-002',
+        intake_id: 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d',
+        action: 'Document Approved',
+        performed_by: 'Stuart Partner',
+        details: 'Passport / Photo ID marked as verified',
+        timestamp: '2026-08-12T11:45:00Z'
+      },
+      {
+        id: 'log-003',
+        intake_id: 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d',
+        action: 'Document Approved',
+        performed_by: 'Stuart Partner',
+        details: 'Source of Funds Statement marked as verified',
+        timestamp: '2026-08-12T11:50:00Z'
+      }
+    ]
+  },
+  {
+    id: 'b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e',
+    case_reference: 'LB-2026-0042',
+    client_name: 'Marcus Vance',
+    client_email: 'marcus@vancetech.io',
+    client_phone: '+44 161 496 0381',
+    matter_type: 'Corporate Governance',
+    status: 'action_required',
+    risk_level: 'medium',
+    progress_percentage: 50,
+    assigned_solicitor: 'Stuart Partner',
+    created_at: '2026-08-12T09:10:00Z',
+    updated_at: '2026-08-14T14:00:00Z',
+    intake_data: {
+      entity_type: 'Tech Startup Holding',
+      company_number: '14902184',
+      property_address: 'Spinningfields Enterprise Hub, Manchester M3 3EB',
+      transaction_value_gbp: 450000,
+      completion_deadline: '2026-09-30',
+      source_of_funds_country: 'United Kingdom',
+      politically_exposed_person: false
+    },
+    documents: [
+      {
+        id: 'doc-201',
+        intake_id: 'b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e',
+        document_type: 'Passport / Photo ID',
+        file_name: 'M_Vance_Drivers_Licence.jpg',
+        file_size_kb: 3400,
+        file_url: 'https://example.com/docs/m_vance_license.jpg',
+        status: 'rejected',
+        rejection_reason: 'Document expired in May 2026. Please upload a valid unexpired passport or photo ID.',
+        verified_by: 'Stuart Partner',
+        uploaded_at: '2026-08-12T09:30:00Z',
+        reviewed_at: '2026-08-13T10:15:00Z'
+      },
+      {
+        id: 'doc-202',
+        intake_id: 'b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e',
+        document_type: 'Corporate Articles of Association',
+        file_name: 'VanceTech_Articles_Signed.pdf',
+        file_size_kb: 5120,
+        file_url: 'https://example.com/docs/vancetech_articles.pdf',
+        status: 'verified',
+        verified_by: 'Stuart Partner',
+        uploaded_at: '2026-08-12T09:35:00Z',
+        reviewed_at: '2026-08-13T10:20:00Z'
+      }
+    ],
+    audit_logs: [
+      {
+        id: 'log-101',
+        intake_id: 'b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e',
+        action: 'Case Created',
+        performed_by: 'Client Portal',
+        details: 'Client submitted online onboarding form',
+        timestamp: '2026-08-12T09:10:00Z'
+      },
+      {
+        id: 'log-102',
+        intake_id: 'b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e',
+        action: 'Document Rejected',
+        performed_by: 'Stuart Partner',
+        details: 'Photo ID rejected due to expiration date',
+        timestamp: '2026-08-13T10:15:00Z'
+      }
+    ]
+  },
+  {
+    id: 'c3d4e5f6-a7b8-4c7d-0e1f-2a3b4c5d6e7f',
+    case_reference: 'LB-2026-0043',
+    client_name: 'Arthur Pendelton',
+    client_email: 'arthur.p@pendeltonestates.com',
+    client_phone: '+44 117 496 0192',
+    matter_type: 'Residential Conveyancing',
+    status: 'approved',
+    risk_level: 'low',
+    progress_percentage: 100,
+    assigned_solicitor: 'Stuart Partner',
+    created_at: '2026-08-08T11:00:00Z',
+    updated_at: '2026-08-13T16:30:00Z',
+    intake_data: {
+      entity_type: 'Individual Purchaser',
+      property_address: '14 Clifton Down Road, Bristol BS8 4AQ',
+      transaction_value_gbp: 725000,
+      completion_deadline: '2026-09-15',
+      source_of_funds_country: 'United Kingdom',
+      politically_exposed_person: false
+    },
+    documents: [
+      {
+        id: 'doc-301',
+        intake_id: 'c3d4e5f6-a7b8-4c7d-0e1f-2a3b4c5d6e7f',
+        document_type: 'Passport / Photo ID',
+        file_name: 'Arthur_Pendelton_Passport.pdf',
+        file_size_kb: 1980,
+        status: 'verified',
+        verified_by: 'Stuart Partner',
+        uploaded_at: '2026-08-08T11:15:00Z',
+        reviewed_at: '2026-08-09T08:30:00Z'
+      },
+      {
+        id: 'doc-302',
+        intake_id: 'c3d4e5f6-a7b8-4c7d-0e1f-2a3b4c5d6e7f',
+        document_type: 'Proof of Address (Utility Bill)',
+        file_name: 'British_Gas_Statement_July2026.pdf',
+        file_size_kb: 950,
+        status: 'verified',
+        verified_by: 'Stuart Partner',
+        uploaded_at: '2026-08-08T11:20:00Z',
+        reviewed_at: '2026-08-09T08:35:00Z'
+      },
+      {
+        id: 'doc-303',
+        intake_id: 'c3d4e5f6-a7b8-4c7d-0e1f-2a3b4c5d6e7f',
+        document_type: 'Source of Funds Statement',
+        file_name: 'HSBC_Bank_Statement_6M.pdf',
+        file_size_kb: 4120,
+        status: 'verified',
+        verified_by: 'Stuart Partner',
+        uploaded_at: '2026-08-08T11:25:00Z',
+        reviewed_at: '2026-08-09T08:40:00Z'
+      },
+      {
+        id: 'doc-304',
+        intake_id: 'c3d4e5f6-a7b8-4c7d-0e1f-2a3b4c5d6e7f',
+        document_type: 'Signed Engagement Letter',
+        file_name: 'Signed_Engagement_LB0043.pdf',
+        file_size_kb: 1450,
+        status: 'verified',
+        verified_by: 'Stuart Partner',
+        uploaded_at: '2026-08-10T14:00:00Z',
+        reviewed_at: '2026-08-10T15:10:00Z'
+      }
+    ],
+    audit_logs: [
+      {
+        id: 'log-201',
+        intake_id: 'c3d4e5f6-a7b8-4c7d-0e1f-2a3b4c5d6e7f',
+        action: 'Case Approved',
+        performed_by: 'Stuart Partner',
+        details: 'All AML and identity verifications completed. Case approved for formal engagement.',
+        timestamp: '2026-08-13T16:30:00Z'
+      }
+    ]
+  }
+];
+
+==============================================================================
+FILE: src/index.css
+==============================================================================
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased min-h-screen font-sans;
+  }
+}
+
+==============================================================================
+FILE: src/lib/supabase.ts
+==============================================================================
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+==============================================================================
+FILE: src/main.tsx
+==============================================================================
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+
+
+==============================================================================
+FILE: src/types/intake.ts
+==============================================================================
+export type MatterType =
+  | 'Commercial Property'
+  | 'Residential Conveyancing'
+  | 'Corporate Governance'
+  | 'Tax & Accounting Audit'
+  | 'Estate Planning';
+
+export type IntakeStatus =
+  | 'draft'
+  | 'submitted'
+  | 'in_review'
+  | 'action_required'
+  | 'verified'
+  | 'approved'
+  | 'archived';
+
+export type DocumentType =
+  | 'Passport / Photo ID'
+  | 'Proof of Address (Utility Bill)'
+  | 'Source of Funds Statement'
+  | 'Corporate Articles of Association'
+  | 'Signed Engagement Letter';
+
+export type DocumentStatus =
+  | 'pending_upload'
+  | 'uploaded'
+  | 'verified'
+  | 'rejected';
+
+export type RiskLevel = 'low' | 'medium' | 'high';
+
+export interface IntakeCase {
+  id: string;
+  case_reference: string;
+  client_name: string;
+  client_email: string;
+  client_phone: string;
+  matter_type: MatterType;
+  status: IntakeStatus;
+  risk_level: RiskLevel;
+  progress_percentage: number;
+  assigned_solicitor: string;
+  intake_data?: Record<string, any>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IntakeDocument {
+  id: string;
+  intake_id: string;
+  document_type: DocumentType;
+  file_name: string;
+  file_size_kb: number;
+  file_url?: string;
+  status: DocumentStatus;
+  rejection_reason?: string;
+  verified_by?: string;
+  uploaded_at: string;
+  reviewed_at?: string;
+}
+
+export interface AuditLog {
+  id: string;
+  intake_id: string;
+  action: string;
+  performed_by: string;
+  details: string;
+  timestamp: string;
+}
+
+export interface CaseWithRelations extends IntakeCase {
+  documents: IntakeDocument[];
+  audit_logs: AuditLog[];
+}
+
+==============================================================================
+FILE: tsconfig.app.json
+==============================================================================
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+
+
+==============================================================================
+FILE: tsconfig.json
+==============================================================================
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+
+
+==============================================================================
+FILE: tsconfig.node.json
+==============================================================================
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts"]
+}
+
+
+==============================================================================
+FILE: vite.config.ts
+==============================================================================
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+  ],
+});
+
