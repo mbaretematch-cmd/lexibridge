@@ -19,96 +19,54 @@ export function App() {
     document: IntakeDocument;
   } | null>(null);
 
-  // Load from Supabase only if real credentials exist, otherwise rely purely on mock data
-  useEffect(() => {
-    if (!isSupabaseConfigured) {
-      return;
-    }
+  // Fetch all cases and documents from Supabase on mount
+  const fetchSupabaseData = async () => {
+    if (!isSupabaseConfigured) return;
 
-    async function loadData() {
-      try {
-        const { data: dbIntakes, error: intakesErr } = await supabase
-          .from('lexibridge_intakes')
-          .select('*');
+    try {
+      const { data: dbIntakes, error: intakesErr } = await supabase
+        .from('lexibridge_intakes')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-        const { data: dbDocs, error: docsErr } = await supabase
-          .from('lexibridge_documents')
-          .select('*');
+      const { data: dbDocs, error: docsErr } = await supabase
+        .from('lexibridge_documents')
+        .select('*');
 
-        if (dbIntakes && dbIntakes.length > 0 && !intakesErr) {
-          const merged: CaseWithRelations[] = dbIntakes.map((c: any) => ({
-            ...c,
-            documents: dbDocs ? dbDocs.filter((d: any) => d.intake_id === c.id) : [],
-            audit_logs: []
-          }));
-          setCases(merged);
-          setSelectedCaseId(merged[0].id);
-        }
-      } catch (err) {
-        console.warn('Falling back to local mock data:', err);
+      if (dbIntakes && dbIntakes.length > 0 && !intakesErr && !docsErr) {
+        const merged: CaseWithRelations[] = dbIntakes.map((c: any) => ({
+          ...c,
+          documents: dbDocs ? dbDocs.filter((d: any) => d.intake_id === c.id) : [],
+          audit_logs: []
+        }));
+        setCases(merged);
+        setSelectedCaseId((prev) => (merged.some((m) => m.id === prev) ? prev : merged[0].id));
       }
+    } catch (err) {
+      console.warn('Falling back to local mock data:', err);
     }
+  };
 
-    loadData();
+  useEffect(() => {
+    fetchSupabaseData();
   }, []);
 
   const activeClientCase = cases.find((c) => c.id === selectedCaseId) || cases[0];
 
-  // Document upload handler
-  const handleUploadDocument = (type: DocumentType, fileName: string, sizeKb: number) => {
-    const newDoc: IntakeDocument = {
-      id: `doc-${Date.now()}`,
-      intake_id: activeClientCase.id,
-      document_type: type,
-      file_name: fileName,
-      file_size_kb: sizeKb,
-      status: 'uploaded',
-      uploaded_at: new Date().toISOString()
-    };
-
-    setCases((prev) =>
-      prev.map((c) => {
-        if (c.id === activeClientCase.id) {
-          const filteredDocs = c.documents.filter((d) => d.document_type !== type);
-          return {
-            ...c,
-            documents: [...filteredDocs, newDoc],
-            status: 'in_review',
-            progress_percentage: Math.min(c.progress_percentage + 20, 90)
-          };
-        }
-        return c;
-      })
-    );
-  };
-
-  // Document remove handler
-  const handleRemoveDocument = (docId: string) => {
-    setCases((prev) =>
-      prev.map((c) => {
-        if (c.id === activeClientCase.id) {
-          return {
-            ...c,
-            documents: c.documents.filter((d) => d.id !== docId)
-          };
-        }
-        return c;
-      })
-    );
-  };
-
-  // Form submission handler
-  const handleIntakeSubmit = (formData: {
+  // 1. Submit New Intake Case (Saves to Supabase lexibridge_intakes)
+  const handleIntakeSubmit = async (formData: {
     client_name: string;
     client_email: string;
     client_phone: string;
     matter_type: MatterType;
     intake_data: Record<string, any>;
   }) => {
-    const newCaseId = `lb-${Date.now()}`;
+    const newCaseId = crypto.randomUUID();
+    const caseRef = `LB-2026-00${cases.length + 42}`;
+
     const newCase: CaseWithRelations = {
       id: newCaseId,
-      case_reference: `LB-2026-00${cases.length + 42}`,
+      case_reference: caseRef,
       client_name: formData.client_name,
       client_email: formData.client_email,
       client_phone: formData.client_phone,
@@ -123,7 +81,7 @@ export function App() {
       documents: [],
       audit_logs: [
         {
-          id: `log-${Date.now()}`,
+          id: crypto.randomUUID(),
           intake_id: newCaseId,
           action: 'Matter Submitted',
           performed_by: 'Client Portal',
@@ -133,34 +91,160 @@ export function App() {
       ]
     };
 
+    // Update screen immediately
     setCases((prev) => [newCase, ...prev]);
     setSelectedCaseId(newCaseId);
-    alert(`Case ${newCase.case_reference} created successfully! You can now upload verification documents.`);
+
+    // Save directly to Supabase
+    if (isSupabaseConfigured) {
+      const { error: intakeError } = await supabase.from('lexibridge_intakes').insert([
+        {
+          id: newCase.id,
+          case_reference: newCase.case_reference,
+          client_name: newCase.client_name,
+          client_email: newCase.client_email,
+          client_phone: newCase.client_phone,
+          matter_type: newCase.matter_type,
+          status: newCase.status,
+          risk_level: newCase.risk_level,
+          progress_percentage: newCase.progress_percentage,
+          assigned_solicitor: newCase.assigned_solicitor,
+          intake_data: newCase.intake_data
+        }
+      ]);
+
+      if (intakeError) {
+        console.error('Error inserting case into Supabase:', intakeError.message);
+      }
+
+      await supabase.from('lexibridge_audit_logs').insert([
+        {
+          id: crypto.randomUUID(),
+          intake_id: newCase.id,
+          action: 'Matter Submitted',
+          performed_by: 'Client Portal',
+          details: 'Online client onboarding wizard completed'
+        }
+      ]);
+    }
+
+    alert(`Case ${newCase.case_reference} created and saved to database! You can now upload verification documents.`);
   };
 
-  // Verify document handler (Admin)
-  const handleVerifyDocument = (caseId: string, docId: string) => {
+  // 2. Upload Document (Saves to Supabase lexibridge_documents)
+  const handleUploadDocument = async (type: DocumentType, fileName: string, sizeKb: number) => {
+    const newDocId = crypto.randomUUID();
+    const newDoc: IntakeDocument = {
+      id: newDocId,
+      intake_id: activeClientCase.id,
+      document_type: type,
+      file_name: fileName,
+      file_size_kb: sizeKb,
+      status: 'uploaded',
+      uploaded_at: new Date().toISOString()
+    };
+
+    const newProgress = Math.min(activeClientCase.progress_percentage + 20, 90);
+
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id === activeClientCase.id) {
+          const filteredDocs = c.documents.filter((d) => d.document_type !== type);
+          return {
+            ...c,
+            documents: [...filteredDocs, newDoc],
+            status: 'in_review',
+            progress_percentage: newProgress
+          };
+        }
+        return c;
+      })
+    );
+
+    if (isSupabaseConfigured) {
+      await supabase.from('lexibridge_documents').insert([
+        {
+          id: newDoc.id,
+          intake_id: newDoc.intake_id,
+          document_type: newDoc.document_type,
+          file_name: newDoc.file_name,
+          file_size_kb: newDoc.file_size_kb,
+          status: newDoc.status
+        }
+      ]);
+
+      await supabase
+        .from('lexibridge_intakes')
+        .update({ status: 'in_review', progress_percentage: newProgress })
+        .eq('id', activeClientCase.id);
+    }
+  };
+
+  // 3. Remove Document (Deletes from Supabase lexibridge_documents)
+  const handleRemoveDocument = async (docId: string) => {
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id === activeClientCase.id) {
+          return {
+            ...c,
+            documents: c.documents.filter((d) => d.id !== docId)
+          };
+        }
+        return c;
+      })
+    );
+
+    if (isSupabaseConfigured) {
+      await supabase.from('lexibridge_documents').delete().eq('id', docId);
+    }
+  };
+
+  // 4. Verify Document (Updates status in Supabase)
+  const handleVerifyDocument = async (caseId: string, docId: string) => {
+    let allVerified = false;
+    let newProgress = 75;
+
     setCases((prev) =>
       prev.map((c) => {
         if (c.id === caseId) {
           const updatedDocs = c.documents.map((d) =>
             d.id === docId ? { ...d, status: 'verified' as const, verified_by: 'Stuart Partner' } : d
           );
-          const allVerified = updatedDocs.every((d) => d.status === 'verified');
+          allVerified = updatedDocs.length > 0 && updatedDocs.every((d) => d.status === 'verified');
+          newProgress = allVerified ? 100 : Math.max(c.progress_percentage, 75);
+
           return {
             ...c,
             documents: updatedDocs,
             status: allVerified ? ('verified' as const) : c.status,
-            progress_percentage: allVerified ? 100 : Math.max(c.progress_percentage, 75)
+            progress_percentage: newProgress
           };
         }
         return c;
       })
     );
+
+    if (isSupabaseConfigured) {
+      await supabase
+        .from('lexibridge_documents')
+        .update({
+          status: 'verified',
+          verified_by: 'Stuart Partner',
+          reviewed_at: new Date().toISOString()
+        })
+        .eq('id', docId);
+
+      if (allVerified) {
+        await supabase
+          .from('lexibridge_intakes')
+          .update({ status: 'verified', progress_percentage: 100 })
+          .eq('id', caseId);
+      }
+    }
   };
 
-  // Reject document handler (Admin)
-  const handleRejectDocument = (caseId: string, docId: string, reason: string) => {
+  // 5. Reject Document (Updates status and rejection reason in Supabase)
+  const handleRejectDocument = async (caseId: string, docId: string, reason: string) => {
     setCases((prev) =>
       prev.map((c) => {
         if (c.id === caseId) {
@@ -177,10 +261,26 @@ export function App() {
         return c;
       })
     );
+
+    if (isSupabaseConfigured) {
+      await supabase
+        .from('lexibridge_documents')
+        .update({
+          status: 'rejected',
+          rejection_reason: reason,
+          reviewed_at: new Date().toISOString()
+        })
+        .eq('id', docId);
+
+      await supabase
+        .from('lexibridge_intakes')
+        .update({ status: 'action_required' })
+        .eq('id', caseId);
+    }
   };
 
-  // Approve entire case (Admin)
-  const handleApproveCase = (caseId: string) => {
+  // 6. Approve Entire Matter (Updates intake status in Supabase)
+  const handleApproveCase = async (caseId: string) => {
     setCases((prev) =>
       prev.map((c) => {
         if (c.id === caseId) {
@@ -193,6 +293,23 @@ export function App() {
         return c;
       })
     );
+
+    if (isSupabaseConfigured) {
+      await supabase
+        .from('lexibridge_intakes')
+        .update({ status: 'approved', progress_percentage: 100 })
+        .eq('id', caseId);
+
+      await supabase.from('lexibridge_audit_logs').insert([
+        {
+          id: crypto.randomUUID(),
+          intake_id: caseId,
+          action: 'Case Approved',
+          performed_by: 'Stuart Partner',
+          details: 'All AML and identity verifications completed. Case approved for formal engagement.'
+        }
+      ]);
+    }
   };
 
   const pendingCount = cases.filter((c) => c.status === 'in_review' || c.status === 'action_required').length;
