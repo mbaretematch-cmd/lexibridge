@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { 
   Building2, 
   User, 
@@ -31,7 +31,7 @@ const MATTER_TYPES: { type: MatterType; label: string; desc: string }[] = [
   { type: 'Estate Planning', label: 'Estate & Trust Planning', desc: 'Will drafting, probate, trust management' }
 ];
 
-export const IntakeWizard: React.FC<IntakeWizardProps> = ({ onSubmit }) => {
+export const IntakeWizard = ({ onSubmit }: IntakeWizardProps) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [matterType, setMatterType] = useState<MatterType>('Commercial Property');
   const [fullName, setFullName] = useState('');
@@ -41,11 +41,11 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({ onSubmit }) => {
   const [companyNumber, setCompanyNumber] = useState('');
   const [propertyAddress, setPropertyAddress] = useState('');
   const [transactionValue, setTransactionValue] = useState('1850000');
-  const [completionDeadline, setCompletionDeadline] = useState('2026-11-30');
+  const [completionDeadline] = useState('2026-11-30');
   const [pepDeclaration, setPepDeclaration] = useState(false);
   const [fundsSource, setFundsSource] = useState('UK Commercial Bank Reserves');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit({
       client_name: fullName || 'Stuart Vance',

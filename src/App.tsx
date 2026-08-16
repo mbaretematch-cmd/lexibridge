@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Navigation } from './components/Navigation';
 import { StatusTracker } from './components/ClientPortal/StatusTracker';
 import { DocumentUpload } from './components/ClientPortal/DocumentUpload';
@@ -19,7 +19,6 @@ export function App() {
     document: IntakeDocument;
   } | null>(null);
 
-  // Fetch all cases and documents from Supabase on mount
   const fetchSupabaseData = async () => {
     if (!isSupabaseConfigured) return;
 
@@ -53,7 +52,6 @@ export function App() {
 
   const activeClientCase = cases.find((c) => c.id === selectedCaseId) || cases[0];
 
-  // 1. Submit New Intake Case (Saves to Supabase lexibridge_intakes)
   const handleIntakeSubmit = async (formData: {
     client_name: string;
     client_email: string;
@@ -91,11 +89,9 @@ export function App() {
       ]
     };
 
-    // Update screen immediately
     setCases((prev) => [newCase, ...prev]);
     setSelectedCaseId(newCaseId);
 
-    // Save directly to Supabase
     if (isSupabaseConfigured) {
       const { error: intakeError } = await supabase.from('lexibridge_intakes').insert([
         {
@@ -131,7 +127,6 @@ export function App() {
     alert(`Case ${newCase.case_reference} created and saved to database! You can now upload verification documents.`);
   };
 
-  // 2. Upload Document (Saves to Supabase lexibridge_documents)
   const handleUploadDocument = async (type: DocumentType, fileName: string, sizeKb: number) => {
     const newDocId = crypto.randomUUID();
     const newDoc: IntakeDocument = {
@@ -180,7 +175,6 @@ export function App() {
     }
   };
 
-  // 3. Remove Document (Deletes from Supabase lexibridge_documents)
   const handleRemoveDocument = async (docId: string) => {
     setCases((prev) =>
       prev.map((c) => {
@@ -199,7 +193,6 @@ export function App() {
     }
   };
 
-  // 4. Verify Document (Updates status in Supabase)
   const handleVerifyDocument = async (caseId: string, docId: string) => {
     let allVerified = false;
     let newProgress = 75;
@@ -243,7 +236,6 @@ export function App() {
     }
   };
 
-  // 5. Reject Document (Updates status and rejection reason in Supabase)
   const handleRejectDocument = async (caseId: string, docId: string, reason: string) => {
     setCases((prev) =>
       prev.map((c) => {
@@ -279,7 +271,6 @@ export function App() {
     }
   };
 
-  // 6. Approve Entire Matter (Updates intake status in Supabase)
   const handleApproveCase = async (caseId: string) => {
     setCases((prev) =>
       prev.map((c) => {
